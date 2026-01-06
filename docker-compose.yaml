@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  node-app:
+    build: .
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      MONGODB_URL: mongodb+srv://${MONGO_USERNAME}:${MONGO_PASSWORD}@${MONGO_CLUSTER}/?retryWrites=true&w=majority&appName=${MONGO_APP_NAME}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - mongodb
+      - redis
+      # - rabbitmq
+    networks:
+      - node-app-network
+
+  mongodb:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - node-app-network
+    
+  redis:
+    image: redis:latest
+    restart: always
+    ports:
+    - "6379:6379"
+    volumes:
+    - redis_data:/data
+    networks:
+      - node-app-network
+
+  # rabbitmq:
+  #   image: rabbitmq:3-management
+  #   ports:
+  #   - "5672:5672"
+  #   - "15672:15672"
+  #   environment:
+  #     - RABBITMQ_DEFAULT_USER=guest
+  #     - RABBITMQ_DEFAULT_PASS=guest
+
+volumes:
+ mongodb_data:
+ redis_data:
+
+networks:
+  node-app-network:
+    driver: bridge
